@@ -1,0 +1,46 @@
+# Rust
+/target
+**/*.rs.bk
+
+# VCS / tools
+.git/
+.vs/
+.vscode/
+
+# OS images & VM disks
+*.iso
+*.vmdk
+*.vdi
+*.qcow2
+*.img
+*.snap
+sikim-os-*.iso
+
+# Build outputs
+build/
+build-*/
+build-fast-*
+rootfs/
+output/
+out/
+work/
+dist/
+target/
+
+# Generated
+initramfs.cpio.gz
+initramfs*
+.cpio.gz
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa*
+
+# Tool metadata
+.freebuff/
+.workbuddy-ai/
+.claude/

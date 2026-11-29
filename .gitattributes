@@ -1,0 +1,19 @@
+* text=auto
+*.sh text eol=lf
+*.bash text eol=lf
+*.hook.chroot text eol=lf
+*.list.chroot text eol=lf
+*.cfg text eol=lf
+*.toml text eol=lf
+*.md text eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.iso binary
+*.vmdk binary
+*.vdi binary
+*.img binary
+*.png binary
+*.jpg binary
+*.webp binary
+*.exe binary
+*.pdf binary

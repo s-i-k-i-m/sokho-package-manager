@@ -1,0 +1,7 @@
+[workspace]
+resolver = "2"
+members = [
+    "sokho-core",
+    "sokho-cli",
+    "sokho-gui",
+]
