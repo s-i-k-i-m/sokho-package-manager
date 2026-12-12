@@ -5,3 +5,15 @@ members = [
     "sokho-cli",
     "sokho-gui",
 ]
+
+[profile.dev]
+opt-level = 0
+debug = 0
+incremental = false
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

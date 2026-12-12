@@ -1,12 +1,12 @@
 <div align="center">
 
-# 📦 SOKHO Package Manager
+# 📦 SOKHO Package Manager (`spm`)
 
-**A small, modern package manager for Windows — CLI + GUI, built in Rust.**
+**A tiny, fast Windows package manager — CLI + native Win32 GUI, built in Rust.**
 
-[![Rust](https://img.shields.io/badge/Rust-2024-ed6b3a?logo=rust&logoColor=white)](https://www.rust-lang.org/)
+[![Rust](https://img.shields.io/badge/Rust-2021-ed6b3a?logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![Platform](https://img.shields.io/badge/platform-Windows-0078d4?logo=windows&logoColor=white)](#)
-[![UI](https://img.shields.io/badge/GUI-egui-8957e5)](#-gui)
+[![UI](https://img.shields.io/badge/GUI-Native%20Win32-2ea043)](#-project-layout)
 [![SHA-256](https://img.shields.io/badge/verify-SHA--256-2ea043)](#-security-model)
 
 [English](README.md) · [فارسی](README.fa.md)
@@ -15,25 +15,29 @@
 
 ---
 
-`spm` (Sokho Package Manager) installs, lists and removes Windows applications from a
-JSON registry or a local manifest. Every package is verified with **SHA-256**, installed
-into a per-user or machine-wide prefix, and exposed through a **shim** on `PATH` — so no
-installer dialogs, no registry pollution, and clean uninstalls.
+`spm` (SOKHO Package Manager) searches everywhere and installs, lists, and removes Windows programs cleanly.
+Both binaries (`spm.exe` and `sokho-gui.exe`) compile to ~520 KB each with zero GUI/CLI framework bloat.
 
 ## ✨ Features
 
 | | Feature |
 |---|---|
-| 🔎 | `search` — query the package registry |
-| ⬇️ | `install` — from registry or a local manifest (`--local`) |
-| 🗑️ | `uninstall` — removes files, shim and state |
-| 📋 | `list` — installed packages, scope and shim path |
-| 🔐 | SHA-256 checksum verification before install |
-| 👤 | Two scopes: `user` (`%LOCALAPPDATA%`) and `machine` (Program Files) |
-| 🖼️ | Native GUI built with `egui`/`eframe` |
-| 🧱 | Workspace: `sokho-core` (engine) · `sokho-cli` · `sokho-gui` |
+| 🔎 | **Search everywhere** in parallel: SPM Registry, Winget, Microsoft Store, Scoop buckets, GitHub Releases, Chocolatey, installed apps, `PATH`, and Start Menu |
+| ⬇️ | **Install anything**: `spm install <name\|id\|url\|file>` — supports `.exe`, `.msi`, `.msix`/`.appx`, `.msu`, `.zip`, `.7z`, `.tar.*`, directories, `scoop:...`, `github:owner/repo`, `msstore:...`, and local JSON manifests (`--local`) |
+| 🗑️ | `uninstall` — removes files, shims, state, and triggers MSI/Winget/captured Windows uninstallers |
+| 📋 | `list` / `path` / `clean` / `self-install` with full `--json` support |
+| 🔐 | Streaming SHA-256 checksum verification & ZIP slip protection |
+| 👤 | Two scopes: `user` (`%LOCALAPPDATA%\Sokho`) and `machine` (`%ProgramData%\Sokho`) |
+| 🖼️ | Lightweight native Win32 GUI (`sokho-gui.exe`) with async background jobs and Persian text support |
+| 🧱 | Workspace: `sokho-core` (engine) · `sokho-cli` (`spm`) · `sokho-gui` |
 
-## 🚀 Build
+## 🚀 Build & Setup
+
+```cmd
+install-sokho.cmd
+```
+
+Or build manually:
 
 ```bash
 cargo build --release
@@ -42,19 +46,26 @@ cargo build --release
 Binaries:
 
 ```
-target/release/sokho.exe        # CLI
-target/release/sokho-gui.exe    # GUI
+target/release/spm.exe          # CLI (~528 KB)
+target/release/sokho-gui.exe    # Native Win32 GUI (~520 KB)
 ```
 
 ## 🖥 CLI
 
 ```bash
-sokho search firefox
-sokho install firefox
-sokho install ./manifests/mytool.json --local
-sokho list
-sokho uninstall firefox
-sokho --scope machine install mytool
+spm search fd                           # search everywhere in parallel
+spm search notepad --offline            # search only local/offline sources
+spm search vlc --source winget,github   # filter search sources
+spm install 7zip                        # install from registry
+spm install scoop:Main/fd               # install directly from Scoop bucket
+spm install github:ip7z/7zip            # install latest Windows release from GitHub
+spm install https://example.com/app.zip # install any URL or local archive/installer
+spm install ./manifests/mytool.json --local
+spm list
+spm uninstall fd
+spm --scope machine install git
+spm path --add
+spm clean
 ```
 
 ## 🧾 Manifest format
@@ -73,29 +84,22 @@ sokho --scope machine install mytool
 
 ## 🔐 Security model
 
-- The archive is downloaded, **hashed**, and compared to the manifest before anything is
-  extracted.
+- Downloaded files are **stream-hashed** with SHA-256 and verified before extraction or execution.
+- ZIP extraction streams entries with strict path-traversal protection.
+- Installs are staged atomically so a failed upgrade preserves the previous working version.
 - `allowed_scopes` limits whether a package may be installed system-wide.
-- State lives in a JSON file per scope; the shim is a tiny launcher on `PATH`.
-- No elevation unless you explicitly choose `--scope machine`.
+- No elevation unless you explicitly choose `--scope machine` for a mutating command.
 
 ## 🗂 Project layout
 
 ```
 sokho-package-manager/
-├── Cargo.toml          # workspace
-├── sokho-core/         # engine: registry, manifests, install/uninstall, state
-├── sokho-cli/          # clap-based command line
-└── sokho-gui/          # egui desktop app
+├── Cargo.toml          # workspace & size-optimized release/dev profiles
+├── install-sokho.cmd   # Windows build + self-install helper
+├── sokho-core/         # engine: multi-source search, streaming ZIP/SHA-256, Win32 PATH/registry, tests
+├── sokho-cli/          # zero-dep CLI (spm.exe)
+└── sokho-gui/          # native Win32 desktop app (sokho-gui.exe)
 ```
-
-## 🗺 Roadmap
-
-- [ ] Remote registry index (HTTP + signature)
-- [ ] `update` / `upgrade` commands
-- [ ] Parallel downloads with progress bars
-- [ ] Winget/Chocolatey import
-- [ ] Signed manifests (minisign/ed25519)
 
 ## 📄 License
 
